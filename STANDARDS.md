@@ -1,5 +1,17 @@
 # Standards
 
+## Core
+
+- Documentation of the codebase lives with the code it describes: module
+  headers, doc comments and focused inline notes in the source file that
+  implements the behaviour. Keep them current in the same commit as the change.
+- `docs/` holds cross-cutting references only — the living spec, architecture,
+  IPC/state/formats, probing, decisions and the generated `docs/MAP.md`. Do not
+  duplicate a module's behaviour in a prose doc; point at the source instead.
+- Module headers remain mandatory (`scripts/check-headers.sh`). Doc comments
+  that explain non-obvious behaviour are allowed; do not narrate self-evident
+  code.
+
 ## Commit messages
 
 Every completed stage is committed with this subject format:
@@ -33,7 +45,8 @@ docs: module headers + generated source map
 - Git integration goes through the system `git` CLI, never a linked library.
 - Every `src/**` source file carries a one-line module header (`//!` for TS,
   `<!-- -->` for Svelte); `scripts/check-headers.sh` enforces this.
-- Don't add code comments unless asked.
+- Don't add code comments unless asked — module headers and doc comments that
+  document non-obvious behaviour are the exception (see [Core](#core)).
 - Avoid `{@const}` over a nullable value inside a conditionally-destroyed block —
   use a script-level `$derived` instead (it once left a menu stuck on screen).
 

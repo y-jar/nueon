@@ -12,7 +12,8 @@ short on purpose and links to the detail.
 - **Verify, don't assume.** Every stage starts with a failing test/probe that
   reproduces the problem, then makes it pass. Show both runs.
 - **One commit per finished stage**, green before committing.
-- **Don't add code comments** unless asked.
+- **Don't add code comments** unless asked — module headers and doc comments
+  that document non-obvious behaviour are the exception (see `STANDARDS.md`).
 - **Keep the docs in sync.** Before changing behaviour, read `docs/PSD.md` (and
   the relevant `docs/` reference for the area). If a new feature or a change
   isn't documented, update it in the existing style, in the same commit:
@@ -26,7 +27,8 @@ short on purpose and links to the detail.
 
 ## Where things are
 
-- `standards.md` — commit-message format and code rules.
+- `STANDARDS.md` — core documentation rule, commit-message format and code
+  rules.
 - `docs/PROBING.md` — **how to test and probe here.** Read this before writing
   a test or "troubleshooting" a failure; it documents the three test tiers,
   the WebDriver probe harness, the manual fallback, and the traps that waste

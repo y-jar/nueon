@@ -335,7 +335,7 @@ Known failure, now fixed: `88-tab-active-revealed` threw `null is not an object
 another probe had deleted: the load in `DerivationGraph` kept writing state
 after the component unmounted (the write schedules a props read on a destroyed
 branch). Fixed by guarding its post-await writes with `alive` + a generation
-counter (see `standards.md`). Lesson for flaky errors that only reproduce in the
+counter (see `STANDARDS.md`). Lesson for flaky errors that only reproduce in the
 full run: reproduce with `PROBE_ONLY=/regex/` pairs and read the real stack with
 `PROBE_STACKS=1` on a dev-mode build instead of guessing from the minified
 function names.

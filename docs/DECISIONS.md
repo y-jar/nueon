@@ -299,7 +299,7 @@ commit per stage. See `docs/PROBING.md`.
   no frame gap over 50 ms (worst 6 ms) and a pointer move takes 7 ms to paint.
   Not changed: outline stays deep `$state` and pointer moves are not batched,
   because a drag costs under 1 ms per move; change them only if a measurement
-  says so. Rule: see standards.md.
+  says so. Rule: see STANDARDS.md.
 - **Probe 22 is intermittently flaky** (translator clause canvas), on builds
   before and after this pass; it is unrelated to the writing system.
 

@@ -358,7 +358,7 @@ export async function loadOutline(id: string): Promise<void> {
 /**
  * Load the back image's URL and aspect ratio for the outline just loaded. The
  * outline identity is the generation token: a load that started before a
- * newer one never writes the display state (see `standards.md`).
+ * newer one never writes the display state (see `STANDARDS.md`).
  */
 async function syncBackImage(id: string, outline: api.GlyphOutline): Promise<void> {
   if (!outline.back_image) {
