@@ -10,6 +10,10 @@
     system = "x86_64-linux";
     pkgs = import nixpkgs {inherit system;};
 
+    # The published release that `nueon-bin` fetches (version, url, hash).
+    # Refreshed by `nix run .#update-release`; see docs/RELEASING.md.
+    release = import ./nix/release.nix;
+
     tauriLibs = with pkgs; [
       webkitgtk_4_1
       gtk3
@@ -116,22 +120,18 @@
       };
 
       # Precompiled binary fetched from a GitHub release .deb and patched for
-      # Nix. Two hashes in this flake may need touching during a release
-      # (docs/RELEASING.md §5 covers both):
-      #  1. `hash` below (the release .deb): every release, with
-      #       nix-prefetch-url --type sha256 <the deb url below>
-      #     then write `sha256:<returned-base32>` — bare base32 without the
-      #     type is rejected by fetchurl's hash parser and fails eval.
-      #  2. `npmDepsHash` (frontend, further up): only if package-lock.json
-      #     changed in the release — take the SRI hash the failing build
-      #     prints ("sha256-...="). No dep change -> no rehash.
-      # `version` strings are handled by scripts/bump-version.sh.
-      nueon-bin = pkgs.stdenv.mkDerivation (finalAttrs: {
+      # Nix. Its version, URL and hash live in nix/release.nix, which
+      # `nix run .#update-release` rewrites after a release is published (so
+      # remote users of this flake never hit a hash mismatch). That file may
+      # trail the source version until the next release is published.
+      #
+      # `npmDepsHash` (frontend, further up) is separate: it only changes when
+      # package-lock.json does — take the SRI hash the failing build prints.
+      nueon-bin = pkgs.stdenv.mkDerivation {
         pname = "nueon-bin";
-        version = "26.10.16";
+        inherit (release) version;
         src = pkgs.fetchurl {
-          url = "https://github.com/y-jar/nueon/releases/download/v${finalAttrs.version}/nueon_${finalAttrs.version}_amd64.deb";
-          hash = "sha256:0hbzkq2xn0h0h7s86d945mdw04bialc9nfdpm71y3v7yi40xbzgk";
+          inherit (release) url hash;
         };
         nativeBuildInputs = with pkgs; [
           dpkg
@@ -155,7 +155,18 @@
             --set WEBKIT_DISABLE_COMPOSITING_MODE 1
           runHook postInstall
         '';
-      });
+      };
+    };
+
+    # `nix run .#update-release -- -h` — refresh nix/release.nix from the
+    # published GitHub release. Edits that one file; never commits or pushes.
+    apps.${system}.update-release = {
+      type = "app";
+      program = "${pkgs.writeShellApplication {
+        name = "update-release";
+        runtimeInputs = with pkgs; [curl nix coreutils gnused git];
+        text = builtins.readFile ./nix/update-release.sh;
+      }}/bin/update-release";
     };
 
     # Single source of truth: shell.nix defines the dev environment, tools,

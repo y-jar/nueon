@@ -84,12 +84,16 @@ nix build .#nueon-bin
 ./result/bin/nueon
 ```
 
-`nueon-bin` has a placeholder hash until a release exists. After publishing,
-refresh it with:
+`nueon-bin` takes its version, URL and hash from `nix/release.nix`. After
+publishing a release, refresh that file (flags go after the `--`):
 
 ```sh
-nix-prefetch-url --type sha256 https://github.com/y-jar/nueon/releases/download/v<version>/nueon_<version>_amd64.deb
+nix run .#update-release -- --help
+nix run .#update-release              # latest published release
+nix run .#update-release -- v26.10.17 # a specific release
 ```
+
+It only edits `nix/release.nix`; review the diff, then commit and push.
 
 ### Linux packages
 

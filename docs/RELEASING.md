@@ -65,32 +65,36 @@ gh release edit v26.10.10 --draft=false
 The assets then appear on the public **Releases** page, which is where the
 README points users.
 
-### 5. Refresh the Nix hashes (after publishing)
+### 5. Refresh the Nix hash (after publishing)
 
-The flake has two hashes; only one changes per release. Update
-`flake.nix`'s versions first if you released after a `bump` (the bump script
-already rewrites them).
-
-**a. `nueon-bin`'s `hash` — every release.** It fetches the published `.deb`:
+`nueon-bin` fetches the published `.deb`. Its version, URL and hash live in
+`nix/release.nix`, and one command rewrites that file from the real release.
+Run it **after** you publish the draft (a draft has no public download URL):
 
 ```sh
-nix-prefetch-url --type sha256 \
-  https://github.com/<you>/nueon/releases/download/v26.10.10/nueon_26.10.10_amd64.deb
+nix run .#update-release -- --help    # flags go after the `--`
+nix run .#update-release              # latest published release
+nix run .#update-release -- v26.10.17 # a specific release
+nix run .#update-release -- -v 26.10.17
 ```
 
-`nix-prefetch-url` prints a **bare base32** digest — writing it into
-`hash =` as-is breaks eval ("hash does not include a type"). Prefix it:
+It downloads the `.deb`, computes the SRI hash and writes `nix/release.nix`. It
+edits that one file only: no commit, no push, no pull request. Review the diff,
+then commit and push so remote users of the flake get the matching hash:
 
-```nix
-hash = "sha256:<the printed base32>";
+```sh
+git diff nix/release.nix
+git commit -am "packaging: nueon-bin hash for v26.10.17"
+git push origin main
 ```
 
-Then verify: `nix build .#nueon-bin`.
+Then verify: `nix build .#nueon-bin`. Until you push, a remote
+`nix build github:y-jar/nueon#nueon-bin` still points at the previous release
+(never at a hash that does not match), so the order is: publish, update, push.
 
-**b. `npmDepsHash` (frontend) — only if `package-lock.json` changed.**
-`buildNpmPackage` needs that hash too; it is already SRI-form
-(`sha256-...=`), copy it from the failing `nix build` log. A release that
-only bumps versions doesn't change the lock, so usually you skip this one.
+`npmDepsHash` (frontend, in `flake.nix`) is separate. It only changes when
+`package-lock.json` does: take the SRI hash (`sha256-...=`) from the failing
+`nix build` log. A release that only bumps versions usually skips it.
 
 ## Building locally (optional, for a preview)
 

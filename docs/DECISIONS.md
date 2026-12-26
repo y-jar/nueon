@@ -17,8 +17,12 @@ The choices that are expensive to reverse or easy to forget, and why.
 
 - **Two Nix packages**: `default` (build from source) and `nueon-bin` (fetch the
   published release `.deb`, `autoPatchelf` + `wrapGAppsHook3` it). `nueon-bin` is
-  the fast path; `default` is the dev/fallback path. Each release refreshes the
-  `.deb` hash in `flake.nix` (see `docs/RELEASING.md`).
+  the fast path; `default` is the dev/fallback path. The release
+  version, URL and `.deb` hash live in `nix/release.nix`, rewritten by
+  `nix run .#update-release` (see `docs/RELEASING.md`). Keeping them in their own
+  file means the script edits one small file and the source-build version lines in
+  `flake.nix` stay under `bump-version.sh`; `nix/release.nix` may trail
+  `Cargo.toml` until the next release is published.
 - **nixpkgs is pinned to a stable release** (`nixos-26.05`), not the floating
   `"nixpkgs"` registry ref. The floating ref once resolved to an unstable rev
   mid-glibc-bump and produced a mixed glibc-2.42/2.44 closure that broke the app
