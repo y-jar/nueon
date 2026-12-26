@@ -42,7 +42,7 @@ after a while, or before upgrading a dependency or releasing.
 - The `.deb`/`.rpm`/AppImage are built by `npm run tauri build`; `nix build .#`
   builds the source variant. `flake.nix`'s `nueon-bin` package fetches the
   published release `.deb` and patches it for Nix; after each release, refresh
-  `nix/release.nix` with `nix run .#update-release` (see `docs/RELEASING.md`).
+  `nix/release.nix` with `nix run .#update -- hash` (see `docs/RELEASING.md`).
 - To build and collect a local release set, run `bundle` in the dev shell
   (`loom-bundle` / `scripts/bundle.sh [out-dir]`): it builds `.deb` and `.rpm`
   and copies each package **separately** into `~/downloads/nueon-<version>/`,

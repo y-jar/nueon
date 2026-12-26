@@ -19,7 +19,7 @@ The choices that are expensive to reverse or easy to forget, and why.
   published release `.deb`, `autoPatchelf` + `wrapGAppsHook3` it). `nueon-bin` is
   the fast path; `default` is the dev/fallback path. The release
   version, URL and `.deb` hash live in `nix/release.nix`, rewritten by
-  `nix run .#update-release` (see `docs/RELEASING.md`). Keeping them in their own
+  `nix run .#update -- hash` (see `docs/RELEASING.md`). Keeping them in their own
   file means the script edits one small file and the source-build version lines in
   `flake.nix` stay under `bump-version.sh`; `nix/release.nix` may trail
   `Cargo.toml` until the next release is published.

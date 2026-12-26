@@ -5,10 +5,19 @@ the draft. You only need `git` (and a browser or the `gh` CLI).
 
 ## The short version
 
-1. Bump the version, run gates, commit.
-2. Push, tag `v<version>`, push the tag.
-3. Wait for the **Release** workflow to finish.
-4. Publish the draft release.
+```sh
+nix run .#update -- tag        # 1. bump every version file (to today's date)
+nix-shell --run gates          # 2. check, then commit
+git commit -am "release: <version>"
+git push origin main           # 3. push
+git tag v<version> && git push origin v<version>   # 4. tag and push the tag
+                               # 5. wait for the Release workflow
+gh release edit v<version> --draft=false           # 6. publish the draft
+nix run .#update -- hash       # 7. refresh the Nix hash, commit and push it
+```
+
+`nix run .#help` prints this guide, and `nix run .#update -- tag` prints the
+exact commands for the version it just set. Flags go after the `--`.
 
 GitHub Releases are just a place to attach files to a git tag. The workflow
 (`.github/workflows/release.yml`) builds the `.AppImage`, `.deb` and `.rpm` on
@@ -19,16 +28,31 @@ Actions and re-upload by hand.
 
 ### 1. Bump the version
 
-The version is the release date, `YY.M.D` (no zero padding). In the dev shell:
+The version is the release date, `YY.M.D` (no zero padding). One command sets
+it everywhere it is stored:
 
 ```sh
-nix-shell
-bump 26.10.10        # sets it in Cargo, package.json, tauri.conf.json, flake.nix
-gates                # runs the full check suite (includes check-version)
+nix run .#update -- tag             # today's date
+nix run .#update -- tag 26.10.17    # a specific, later date
+nix run .#update -- tag -n          # dry run: show the version, change nothing
 ```
 
-Commit it (`git commit -am "release: 26.10.10"`). The tag and the version must
-agree — `check-version.sh` enforces `v<version>`.
+It runs `scripts/bump-version.sh` (Cargo.toml, Cargo.lock, package.json,
+package-lock.json, tauri.conf.json, flake.nix) and `scripts/check-version.sh`.
+It refuses when you are not on a clean `main`, when the version is not later
+than the current one and the highest `v*` tag, or when the tag already exists
+locally or on origin. It never commits, tags or pushes.
+
+The dev-shell `bump` command does the same edit without the safety checks.
+Then run the checks and commit:
+
+```sh
+nix-shell --run gates
+git commit -am "release: 26.10.17"
+```
+
+The tag and the version must agree: `check-version.sh` enforces `v<version>`,
+and the Release workflow stops if they differ.
 
 ### 2. Push and tag
 
@@ -72,10 +96,10 @@ README points users.
 Run it **after** you publish the draft (a draft has no public download URL):
 
 ```sh
-nix run .#update-release -- --help    # flags go after the `--`
-nix run .#update-release              # latest published release
-nix run .#update-release -- v26.10.17 # a specific release
-nix run .#update-release -- -v 26.10.17
+nix run .#update -- hash --help    # flags go after the `--`
+nix run .#update -- hash           # latest published release
+nix run .#update -- hash 26.10.17  # a specific release
+nix run .#update -- hash -n        # dry run
 ```
 
 It downloads the `.deb`, computes the SRI hash and writes `nix/release.nix`. It

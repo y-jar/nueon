@@ -1,0 +1,43 @@
+nueon: help
+
+START THE APP
+  nix run .#nueon-bin        run the pinned prebuilt release (.deb, patched for Nix)
+  nix run .                  build from source and run
+  nix run github:y-jar/nueon               run straight from GitHub
+  nix-shell                  dev shell: type `help` there for its commands
+    dev                      hot-reload dev build (npm run tauri dev)
+    run                      nix build .# && ./result/bin/nueon
+
+UPDATE THE APP (release steps, in this order)
+  Versions are dates: YY.M.D with no zero padding (26.10.17).
+  1. nix run .#update -- tag              bump every version file to today
+       or: tag 26.10.17    (a specific, later date)
+  2. Check and commit:
+       nix-shell --run gates
+       git commit -am "release: <version>"
+  3. git push origin main
+  4. git tag v<version> && git push origin v<version>
+       The tag MUST equal the Cargo.toml version, or the Release workflow stops.
+  5. Wait for the Release workflow. It builds the AppImage, .deb and .rpm on
+       Ubuntu and creates a DRAFT release.
+  6. Publish the draft:  gh release edit v<version> --draft=false
+       Do not create the release by hand: the workflow already made the draft.
+  7. nix run .#update -- hash             refresh nix/release.nix from the release
+  8. git commit -am "packaging: nueon-bin hash for v<version>" && git push origin main
+       Remote users of the flake can now use nueon-bin without a hash error.
+  If package-lock.json changed: take the new npmDepsHash from the failing
+  `nix build` log and put it in flake.nix before step 2.
+
+COMMANDS
+  nix run .#update -- tag [version|today] [-n] [-f]
+      Runs scripts/bump-version.sh (Cargo.toml, Cargo.lock, package.json,
+      package-lock.json, tauri.conf.json, flake.nix) and scripts/check-version.sh.
+      Refuses unless you are on a clean main, the version is later than the
+      current one and the highest tag, and the tag does not exist locally or on
+      origin. -n dry run, -f allow a dirty tree. It never commits, tags or pushes.
+  nix run .#update -- hash [version] [-n]
+      Downloads the published .deb and rewrites nix/release.nix.
+  nix run .#update -- help                this guide
+  nix run .#help                          this guide
+
+Flags go after the `--`.

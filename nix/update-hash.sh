@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# `nix run .#update -- hash [version]`
+#
 # Refresh nix/release.nix from a published GitHub release, so the `nueon-bin`
 # package in flake.nix has a matching hash for remote users.
 #
@@ -6,13 +8,6 @@
 # does not commit, push, tag or open a pull request: review the diff, then
 # commit and push yourself.
 #
-# Run it through the flake (note the `--`, which hands the flags to this script
-# instead of to `nix run`):
-#
-#   nix run .#update-release -- -h
-#   nix run .#update-release              # latest published release
-#   nix run .#update-release -- v26.10.17 # a specific release
-#   nix run .#update-release -- -v 26.10.17
 set -euo pipefail
 
 repo="https://github.com/y-jar/nueon"
@@ -22,9 +17,9 @@ version_re='^[0-9]{2}\.([1-9]|1[0-2])\.(0|[1-9]|[12][0-9]|3[01])$'
 
 usage() {
   cat <<'EOF'
-update-release: refresh nix/release.nix from a published nueon release
+update hash: refresh nix/release.nix from a published nueon release
 
-usage: update-release [options] [VERSION]
+usage: update hash [options] [VERSION]
 
   VERSION        release to use: 26.10.17 or v26.10.17 (default: latest
                  published release)
@@ -32,18 +27,13 @@ usage: update-release [options] [VERSION]
   -n, --dry-run  print what would be written; do not change any file
   -h, --help     show this help
 
-Run from the repository root. Through the flake, pass the flags after `--`:
-
-  nix run .#update-release -- -h
-  nix run .#update-release
-  nix run .#update-release -- v26.10.17
-
-The script only edits nix/release.nix. Review `git diff`, then commit and push.
+Run it AFTER you publish the draft release: a draft has no public download
+URL. Then review `git diff` and commit and push nix/release.nix.
 EOF
 }
 
 die() {
-  echo "update-release: $*" >&2
+  echo "update hash: $*" >&2
   exit 1
 }
 
@@ -100,7 +90,7 @@ hash="$(nix hash file --type sha256 --sri "$tmp")"
 new_contents="$(
   cat <<EOF
 # The published release that \`nueon-bin\` fetches. Rewritten by
-# \`nix run .#update-release -- <version>\` (nix/update-release.sh); do not edit
+# \`nix run .#update -- hash <version>\` (nix/update-hash.sh); do not edit
 # by hand. It may trail \`Cargo.toml\` until the next release is published.
 {
   version = "${version}";
@@ -127,4 +117,5 @@ else
   git --no-pager diff -- "$release_file" 2>/dev/null || true
 fi
 
-echo "next: review the diff, then commit and push nix/release.nix"
+echo
+echo "Next: git commit -am \"packaging: nueon-bin hash for ${tag}\" && git push origin main"

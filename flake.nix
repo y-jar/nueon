@@ -11,7 +11,7 @@
     pkgs = import nixpkgs {inherit system;};
 
     # The published release that `nueon-bin` fetches (version, url, hash).
-    # Refreshed by `nix run .#update-release`; see docs/RELEASING.md.
+    # Refreshed by `nix run .#update -- hash`; see docs/RELEASING.md.
     release = import ./nix/release.nix;
 
     tauriLibs = with pkgs; [
@@ -121,7 +121,7 @@
 
       # Precompiled binary fetched from a GitHub release .deb and patched for
       # Nix. Its version, URL and hash live in nix/release.nix, which
-      # `nix run .#update-release` rewrites after a release is published (so
+      # `nix run .#update -- hash` rewrites after a release is published (so
       # remote users of this flake never hit a hash mismatch). That file may
       # trail the source version until the next release is published.
       #
@@ -158,15 +158,35 @@
       };
     };
 
-    # `nix run .#update-release -- -h` — refresh nix/release.nix from the
-    # published GitHub release. Edits that one file; never commits or pushes.
-    apps.${system}.update-release = {
-      type = "app";
-      program = "${pkgs.writeShellApplication {
-        name = "update-release";
-        runtimeInputs = with pkgs; [curl nix coreutils gnused git];
-        text = builtins.readFile ./nix/update-release.sh;
-      }}/bin/update-release";
+    # `nix run .#update -- tag|hash|help` — release helpers (tag bumps the
+    # version files, hash refreshes nix/release.nix). `nix run .#help` prints
+    # the guide. Neither commits, tags or pushes.
+    apps.${system} = let
+      runtimeInputs = with pkgs; [curl nix coreutils gnused gawk gnugrep git];
+      helpText = pkgs.writeText "nueon-help.txt" (builtins.readFile ./nix/help.txt);
+      update = pkgs.writeShellApplication {
+        name = "update";
+        inherit runtimeInputs;
+        text = ''
+          export UPDATE_TAG_SCRIPT=${./nix/update-tag.sh}
+          export UPDATE_HASH_SCRIPT=${./nix/update-hash.sh}
+          export HELP_TEXT=${helpText}
+          ${builtins.readFile ./nix/update.sh}
+        '';
+      };
+      help = pkgs.writeShellApplication {
+        name = "help";
+        text = "cat ${helpText}";
+      };
+    in {
+      update = {
+        type = "app";
+        program = "${update}/bin/update";
+      };
+      help = {
+        type = "app";
+        program = "${help}/bin/help";
+      };
     };
 
     # Single source of truth: shell.nix defines the dev environment, tools,

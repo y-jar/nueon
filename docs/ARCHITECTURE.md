@@ -51,9 +51,11 @@ src/                           # tier 3: Svelte 5 frontend
   locales/en.json              # UI strings
   lib/editor/                  # CodeMirror extensions (live preview, theme)
   components/                  # shell, grid, editor, import wizard, export…
-flake.nix                      # packages.default (source) + nueon-bin (prebuilt) + update-release app
+flake.nix                      # packages.default (source) + nueon-bin (prebuilt) + update/help apps
 nix/release.nix                # published release version/url/hash for nueon-bin
-nix/update-release.sh          # rewrites nix/release.nix from the GitHub release
+nix/update-tag.sh              # `update tag`: bump versions (wraps scripts/bump-version.sh)
+nix/update-hash.sh             # `update hash`: rewrite nix/release.nix from the release
+nix/update.sh, nix/help.txt    # `update` dispatcher and the `help` guide
 .github/workflows/release.yml  # tag-driven Linux release builds
 packaging/nueon.desktop        # launcher entry
 ```
@@ -213,7 +215,8 @@ methodology, templates, and gotchas live in
 
 - `flake.nix` exposes `packages.default` (built from source) and
   `packages.nueon-bin` (fetches a published `.deb` and patches it for Nix) and
-  `apps.update-release` (`nix run .#update-release`, refreshes `nix/release.nix`).
+  `apps.update` (`nix run .#update -- tag|hash`, bumps the version files or refreshes
+  `nix/release.nix`) and `apps.help` (`nix run .#help`).
 - `tauri.conf.json` enables the AppImage, deb and rpm bundler targets.
 - `.github/workflows/release.yml` builds those bundles on Ubuntu 22.04 and
   24.04 for any `v*` tag and publishes a GitHub Release.

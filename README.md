@@ -88,9 +88,9 @@ nix build .#nueon-bin
 publishing a release, refresh that file (flags go after the `--`):
 
 ```sh
-nix run .#update-release -- --help
-nix run .#update-release              # latest published release
-nix run .#update-release -- v26.10.17 # a specific release
+nix run .#update -- hash --help
+nix run .#update -- hash              # latest published release
+nix run .#update -- hash 26.10.17     # a specific release
 ```
 
 It only edits `nix/release.nix`; review the diff, then commit and push.

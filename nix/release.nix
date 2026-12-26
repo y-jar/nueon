@@ -1,5 +1,5 @@
 # The published release that `nueon-bin` fetches. Rewritten by
-# `nix run .#update-release -- <version>` (nix/update-release.sh); do not edit
+# `nix run .#update -- hash <version>` (nix/update-hash.sh); do not edit
 # by hand. It may trail `Cargo.toml` until the next release is published.
 {
   version = "26.10.16";
